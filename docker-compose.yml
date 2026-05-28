@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: server-monitor-backend
+    ports:
+      - "8008:8008"
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend:/app
+    networks:
+      - monitor-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: server-monitor-frontend
+    ports:
+      - "8009:8009"
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - monitor-network
+
+networks:
+  monitor-network:
+    driver: bridge
